@@ -608,6 +608,11 @@ jobs:
           # ./test-wrapper.sh stat ./Makefile
           # echo "--- [Wrapper Test] 测试完毕 ---"
           chmod +x cc-wrapper ld-wrapper
+          # 修复新版 Clang 严格检查下 libbpf 的编译错误（strchr 返回的 const char * 赋值给 char * 被 -Werror 拦截）
+          if grep -q 'char \*next_path;' tools/lib/bpf/libbpf.c 2>/dev/null; then
+            sed -i 's/char \*next_path;/const char *next_path;/' tools/lib/bpf/libbpf.c
+            grep -n 'const char \*next_path;' tools/lib/bpf/libbpf.c
+          fi
           # echo "--- 编译前环境文件时间戳: ---"
           # LD_PRELOAD=$PRELOAD_LIBS stat ./Makefile
 
